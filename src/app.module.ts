@@ -2,6 +2,7 @@ import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { LoggerMiddleware } from './common/middleware/logger.middleware';
+import { OrdersModule } from './orders/orders.module';
 
 @Module({
   imports: [
@@ -26,6 +27,8 @@ import { LoggerMiddleware } from './common/middleware/logger.middleware';
             : false,
       }),
     }),
+
+    OrdersModule,
   ],
   controllers: [],
   providers: [],
