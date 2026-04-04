@@ -18,13 +18,17 @@ export class OrdersService {
     return this.ordersRepository.findAll();
   }
 
-  async findOne(id: string): Promise<Order> {
+  async findOne(id: number): Promise<Order> {
     const order = await this.ordersRepository.findById(id);
     if (!order) throw new NotFoundException(`Pedido ${id} não encontrado.`);
     return order;
   }
 
   async create(dto: CreateOrderDto): Promise<Order> {
+    if (!Array.isArray(dto.products) || dto.products.length === 0) {
+      throw new BadRequestException('O campo "products" deve ser um array com ao menos 1 item.');
+    }
+
     let total = 0;
     const itens: Partial<OrderItem>[] = [];
 

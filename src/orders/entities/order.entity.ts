@@ -12,8 +12,8 @@ export enum OrderStatus {
 
 @Entity('orders')
 export class Order {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+  @PrimaryGeneratedColumn()
+  id: number;
 
   @OneToMany(() => OrderItem, (item: OrderItem) => item.order, { cascade: true, eager: true })
   items: OrderItem[];

@@ -4,8 +4,8 @@ import { Product } from '../../products/entities/product.entity';
 
 @Entity('order_items')
 export class OrderItem {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+  @PrimaryGeneratedColumn()
+  id: number;
 
   @ManyToOne(() => Order, (order: Order) => order.items, { onDelete: 'CASCADE' })
   order: Order;

@@ -11,11 +11,11 @@ export class OrdersRepository {
   ) {}
 
   findAll(): Promise<Order[]> {
-    return this.repo.find({ relations: ['itens', 'itens.product'] });
+    return this.repo.find({ relations: ['items', 'items.product'] });
   }
 
-  findById(id: string): Promise<Order | null> {
-    return this.repo.findOne({ where: { id }, relations: ['itens', 'itens.product'] });
+  findById(id: number): Promise<Order | null> {
+    return this.repo.findOne({ where: { id }, relations: ['items', 'items.product'] });
   }
 
   save(order: Order): Promise<Order> {
