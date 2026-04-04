@@ -1,14 +1,19 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { CommonModule } from './common/common.module';
 import { LoggerMiddleware } from './common/middleware/logger.middleware';
 import { OrdersModule } from './orders/orders.module';
+import { AuthModule } from './auth/auth.module';
+import { ProductsModule } from './products/products.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+
+    CommonModule,
 
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
@@ -20,7 +25,7 @@ import { OrdersModule } from './orders/orders.module';
         username: configService.get<string>('DB_USERNAME'),
         password: configService.get<string>('DB_PASSWORD'),
         database: configService.get<string>('DB_DATABASE'),
-        entities: [],
+        autoLoadEntities: true,
         synchronize:
           configService.get<string>('NODE_ENV') === 'development'
             ? true
@@ -29,6 +34,10 @@ import { OrdersModule } from './orders/orders.module';
     }),
 
     OrdersModule,
+
+    ProductsModule,
+
+    AuthModule,
   ],
   controllers: [],
   providers: [],
