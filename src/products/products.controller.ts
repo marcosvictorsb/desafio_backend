@@ -2,7 +2,14 @@ import {
   Controller, Get, Post, Put, Delete,
   Param, Body, HttpCode, HttpStatus, UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOperation,
+  ApiParam,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { ProductsService } from './products.service';
 import { CreateProductDto } from './dto/create.product.dto';
 import { UpdateProductDto } from './dto/update.product.dto';
@@ -16,27 +23,45 @@ export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
   @Get()
+  @ApiOperation({ summary: 'Lista todos os produtos' })
+  @ApiResponse({ status: 200, description: 'Lista de produtos retornada com sucesso.' })
   findAll() {
     return this.productsService.findAll();
   }
 
   @Get(':id')
+  @ApiOperation({ summary: 'Busca um produto por ID' })
+  @ApiParam({ name: 'id', type: Number, description: 'ID do produto' })
+  @ApiResponse({ status: 200, description: 'Produto encontrado.' })
+  @ApiResponse({ status: 404, description: 'Produto nao encontrado.' })
   findOne(@Param('id') id: string) {
     return this.productsService.findOne(Number(id));
   }
 
   @Post()
+  @ApiOperation({ summary: 'Cria um novo produto' })
+  @ApiBody({ type: CreateProductDto })
+  @ApiResponse({ status: 201, description: 'Produto criado com sucesso.' })
   create(@Body() dto: CreateProductDto) {
     return this.productsService.create(dto);
   }
 
   @Put(':id')
+  @ApiOperation({ summary: 'Atualiza um produto existente' })
+  @ApiParam({ name: 'id', type: Number, description: 'ID do produto' })
+  @ApiBody({ type: UpdateProductDto })
+  @ApiResponse({ status: 200, description: 'Produto atualizado com sucesso.' })
+  @ApiResponse({ status: 404, description: 'Produto nao encontrado.' })
   update(@Param('id') id: string, @Body() dto: UpdateProductDto) {
     return this.productsService.update(Number(id), dto);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Remove um produto' })
+  @ApiParam({ name: 'id', type: Number, description: 'ID do produto' })
+  @ApiResponse({ status: 204, description: 'Produto removido com sucesso.' })
+  @ApiResponse({ status: 404, description: 'Produto nao encontrado.' })
   remove(@Param('id') id: string) {
     return this.productsService.remove(Number(id));
   }
