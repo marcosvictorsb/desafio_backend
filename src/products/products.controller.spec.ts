@@ -43,11 +43,11 @@ describe('ProductsController', () => {
     expect(mockProductsService.findAll).toHaveBeenCalledTimes(1);
   });
 
-  it('should delegate findOne with numeric id conversion', async () => {
+  it('should delegate findOne', async () => {
     const product = { id: 10 };
     mockProductsService.findOne.mockResolvedValue(product);
 
-    await expect(controller.findOne('10')).resolves.toEqual(product);
+    await expect(controller.findOne(10)).resolves.toEqual(product);
     expect(mockProductsService.findOne).toHaveBeenCalledWith(10);
   });
 

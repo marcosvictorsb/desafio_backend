@@ -1,4 +1,12 @@
-import { Controller, Get, Post, Param, Body, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Param,
+  Body,
+  UseGuards,
+  ParseIntPipe,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiBody,
@@ -29,8 +37,9 @@ export class OrdersController {
   @ApiOperation({ summary: 'Busca um pedido por ID' })
   @ApiParam({ name: 'id', type: Number, description: 'ID do pedido' })
   @ApiResponse({ status: 200, description: 'Pedido encontrado.' })
+  @ApiResponse({ status: 400, description: 'ID deve ser numerico.' })
   @ApiResponse({ status: 404, description: 'Pedido nao encontrado.' })
-  findOne(@Param('id') id: number) {
+  findOne(@Param('id', ParseIntPipe) id: number) {
     return this.ordersService.findOne(id);
   }
 

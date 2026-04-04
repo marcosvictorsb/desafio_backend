@@ -1,6 +1,6 @@
 import {
   Controller, Get, Post, Put, Delete,
-  Param, Body, HttpCode, HttpStatus, UseGuards,
+  Param, Body, HttpCode, HttpStatus, UseGuards, ParseIntPipe,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -33,9 +33,10 @@ export class ProductsController {
   @ApiOperation({ summary: 'Busca um produto por ID' })
   @ApiParam({ name: 'id', type: Number, description: 'ID do produto' })
   @ApiResponse({ status: 200, description: 'Produto encontrado.' })
+  @ApiResponse({ status: 400, description: 'ID deve ser numerico.' })
   @ApiResponse({ status: 404, description: 'Produto nao encontrado.' })
-  findOne(@Param('id') id: string) {
-    return this.productsService.findOne(Number(id));
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.productsService.findOne(id);
   }
 
   @Post()
