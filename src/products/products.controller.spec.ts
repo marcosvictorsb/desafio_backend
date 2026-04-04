@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { BadRequestException, ParseIntPipe } from '@nestjs/common';
 import { ProductsController } from './products.controller';
 import { ProductsService } from './products.service';
 import { CreateProductDto } from './dto/create.product.dto';
@@ -81,5 +82,17 @@ describe('ProductsController', () => {
 
     await expect(controller.remove('7')).resolves.toBeUndefined();
     expect(mockProductsService.remove).toHaveBeenCalledWith(7);
+  });
+
+  it('should reject non-numeric id in ParseIntPipe', async () => {
+    const pipe = new ParseIntPipe();
+
+    await expect(
+      pipe.transform('abc', {
+        type: 'param',
+        metatype: Number,
+        data: 'id',
+      }),
+    ).rejects.toThrow(BadRequestException);
   });
 });
