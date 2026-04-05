@@ -33,13 +33,13 @@ describe('CreateOrderDto', () => {
     const errors = await validate(dto);
     const nestedMessages = JSON.stringify(errors);
 
-    expect(nestedMessages).toContain('id_product should not be empty');
+    expect(nestedMessages).toContain('id_product must be an integer number');
     expect(nestedMessages).toContain('amount must be greater than 0');
   });
 
   it('should pass when payload is valid', async () => {
     const dto = plainToInstance(CreateOrderDto, {
-      products: [{ id_product: '1', amount: 2 }],
+      products: [{ id_product: 1, amount: 2 }],
     });
 
     await expect(validate(dto)).resolves.toHaveLength(0);

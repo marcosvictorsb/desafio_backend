@@ -111,6 +111,44 @@ pending → cancelled
 
 ---
 
+## Melhorias além do escopo mínimo
+
+### 1) Gestão de ciclo de vida de pedidos
+
+- Implementação de conclusão de pedido (`PATCH /orders/:id/complete`).
+- Implementação de cancelamento de pedido (`PATCH /orders/:id/cancel`).
+- Validação de transições de status para evitar mudanças inválidas.
+
+### 2) Regras de estoque reforçadas
+
+- Validação de disponibilidade de estoque no momento da criação do pedido.
+- Baixa de estoque somente na conclusão do pedido.
+- Revalidação de estoque na conclusão para evitar inconsistência.
+
+### 3) Governança de produtos ativos/inativos
+
+- Exclusão lógica de produto para preservar histórico de pedidos.
+- Filtros de listagem e busca retornando apenas produtos ativos.
+- Criação e conclusão de pedidos bloqueadas para produtos inativos.
+- Rota específica de reativação de produto.
+
+### 4) Observabilidade e rastreabilidade
+
+- Middleware global de log HTTP.
+- Correlation/request id por requisição para facilitar rastreio.
+
+### 5) Segurança e documentação
+
+- Proteção dos endpoints com JWT (exceto login).
+- Swagger configurado com autenticação e regras de negócio documentadas.
+
+### 6) Qualidade e testes
+
+- Suíte de testes unitários para módulos de products, orders, auth e common.
+- Cobertura de cenários críticos de negócio (estoque, status e ativo/inativo).
+
+---
+
 ## Testes
 
 ```bash
