@@ -97,11 +97,17 @@ pending → cancelled
 
 | Transição                        | Regra                                                                 |
 |----------------------------------|-----------------------------------------------------------------------|
-| `POST /orders`                   | Cria o pedido com status `pending`; valida estoque mas não debita     |
-| `PATCH /orders/:id/complete`     | Debita o estoque de cada produto; só funciona se o pedido for `pending` |
+| `POST /orders`                   | Cria o pedido com status `pending`; valida estoque e exige produto ativo, mas não debita |
+| `PATCH /orders/:id/complete`     | Debita o estoque de cada produto; exige produto ativo e só funciona se o pedido for `pending` |
 | `PATCH /orders/:id/cancel`       | Cancela o pedido; só funciona se o pedido for `pending`               |
 
 > Pedidos `completed` ou `cancelled` não podem mudar de status.
+
+### Regras de produto ativo
+
+- `DELETE /products/:id` realiza **inativação lógica** (`is_active = false`), preservando histórico de pedidos.
+- Produtos inativos não aparecem em listagem e busca de produto.
+- `PATCH /products/:id/activate` reativa um produto inativo.
 
 ---
 
