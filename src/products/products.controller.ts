@@ -1,5 +1,5 @@
 import {
-  Controller, Get, Post, Put, Delete,
+  Controller, Get, Post, Put, Patch, Delete,
   Param, Body, HttpCode, HttpStatus, UseGuards, ParseIntPipe,
 } from '@nestjs/common';
 import {
@@ -65,5 +65,15 @@ export class ProductsController {
   @ApiResponse({ status: 404, description: 'Produto nao encontrado.' })
   remove(@Param('id') id: string) {
     return this.productsService.remove(Number(id));
+  }
+
+  @Patch(':id/activate')
+  @ApiOperation({ summary: 'Reativa um produto inativo' })
+  @ApiParam({ name: 'id', type: Number, description: 'ID do produto' })
+  @ApiResponse({ status: 200, description: 'Produto reativado com sucesso.' })
+  @ApiResponse({ status: 400, description: 'ID deve ser numerico.' })
+  @ApiResponse({ status: 404, description: 'Produto nao encontrado.' })
+  activate(@Param('id', ParseIntPipe) id: number) {
+    return this.productsService.activate(id);
   }
 }

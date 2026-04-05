@@ -90,6 +90,16 @@ describe('ProductsRepository', () => {
     expect(ormRepo.update).toHaveBeenCalledWith(5, { is_active: false });
   });
 
+  it('should activate product', async () => {
+    const product = { id: 5, is_active: true } as Product;
+    ormRepo.update.mockResolvedValue(undefined);
+    ormRepo.findOneBy.mockResolvedValue(product);
+
+    await expect(repository.activate(5)).resolves.toEqual(product);
+    expect(ormRepo.update).toHaveBeenCalledWith(5, { is_active: true });
+    expect(ormRepo.findOneBy).toHaveBeenCalledWith({ id: 5 });
+  });
+
   it('should save product entity directly', async () => {
     const entity = { id: 10 } as Product;
     ormRepo.save.mockResolvedValue(entity);

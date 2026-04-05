@@ -14,6 +14,7 @@ describe('ProductsController', () => {
     create: jest.fn(),
     update: jest.fn(),
     remove: jest.fn(),
+    activate: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -82,6 +83,14 @@ describe('ProductsController', () => {
 
     await expect(controller.remove('7')).resolves.toBeUndefined();
     expect(mockProductsService.remove).toHaveBeenCalledWith(7);
+  });
+
+  it('should delegate activate', async () => {
+    const product = { id: 9, is_active: true };
+    mockProductsService.activate.mockResolvedValue(product);
+
+    await expect(controller.activate(9)).resolves.toEqual(product);
+    expect(mockProductsService.activate).toHaveBeenCalledWith(9);
   });
 
   it('should reject non-numeric id in ParseIntPipe', async () => {

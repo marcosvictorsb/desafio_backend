@@ -17,6 +17,7 @@ describe('ProductsService', () => {
     create: jest.Mock<Promise<Product>, [CreateProductDto]>;
     update: jest.Mock<Promise<Product | null>, [number, UpdateProductDto]>;
     delete: jest.Mock<Promise<void>, [number]>;
+    activate: jest.Mock<Promise<Product | null>, [number]>;
   };
 
   const mockProductsRepository: RepositoryMock = {
@@ -26,6 +27,7 @@ describe('ProductsService', () => {
     create: jest.fn<Promise<Product>, [CreateProductDto]>(),
     update: jest.fn<Promise<Product | null>, [number, UpdateProductDto]>(),
     delete: jest.fn<Promise<void>, [number]>(),
+    activate: jest.fn<Promise<Product | null>, [number]>(),
   };
 
   type LoggerMock = {
@@ -163,5 +165,51 @@ describe('ProductsService', () => {
     await expect(service.remove(4)).resolves.toBeUndefined();
     expect(mockProductsRepository.findActiveById).toHaveBeenCalledWith(4);
     expect(mockProductsRepository.delete).toHaveBeenCalledWith(4);
+  });
+
+  it('should activate an inactive product', async () => {
+    const inactive: Product = {
+      id: 6,
+      name: 'Mousepad',
+      category: 'Perifericos',
+      description: 'Grande',
+      price: 80,
+      stock: 20,
+      is_active: false,
+    };
+
+    const active: Product = { ...inactive, is_active: true };
+
+    mockProductsRepository.findById.mockResolvedValue(inactive);
+    mockProductsRepository.activate.mockResolvedValue(active);
+
+    await expect(service.activate(6)).resolves.toEqual(active);
+    expect(mockProductsRepository.findById).toHaveBeenCalledWith(6);
+    expect(mockProductsRepository.activate).toHaveBeenCalledWith(6);
+  });
+
+  it('should return existing product when activating an already active product', async () => {
+    const active: Product = {
+      id: 7,
+      name: 'Cadeira',
+      category: 'Moveis',
+      description: 'Ergonomica',
+      price: 900,
+      stock: 3,
+      is_active: true,
+    };
+
+    mockProductsRepository.findById.mockResolvedValue(active);
+
+    await expect(service.activate(7)).resolves.toEqual(active);
+    expect(mockProductsRepository.findById).toHaveBeenCalledWith(7);
+    expect(mockProductsRepository.activate).not.toHaveBeenCalled();
+  });
+
+  it('should throw NotFoundException when activating non-existing product', async () => {
+    mockProductsRepository.findById.mockResolvedValue(null);
+
+    await expect(service.activate(404)).rejects.toThrow(NotFoundException);
+    expect(mockProductsRepository.activate).not.toHaveBeenCalled();
   });
 });

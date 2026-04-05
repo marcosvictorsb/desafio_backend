@@ -42,6 +42,11 @@ export class ProductsRepository {
     await this.repo.update(id, { is_active: false });
   }
 
+  async activate(id: number): Promise<Product | null> {
+    await this.repo.update(id, { is_active: true });
+    return this.findById(id);
+  }
+
   save(product: Product): Promise<Product> {
     return this.repo.save(product);
   }

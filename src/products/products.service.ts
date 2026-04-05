@@ -43,4 +43,23 @@ export class ProductsService {
     await this.findOne(id); // garante que existe
     await this.productsRepository.delete(id);
   }
+
+  async activate(id: number): Promise<Product> {
+    this.logger.log(`Activating product ${id}`, ProductsService.name);
+
+    const product = await this.productsRepository.findById(id);
+    if (!product) {
+      this.logger.log(`Product ${id} not found for activation`, ProductsService.name);
+      throw new NotFoundException(`Produto com id ${id} não encontrado.`);
+    }
+
+    if (product.is_active) {
+      this.logger.log(`Product ${id} is already active`, ProductsService.name);
+      return product;
+    }
+    
+    const activated = await this.productsRepository.activate(id);
+    this.logger.log(`Product ${id} activated`, ProductsService.name);
+    return activated!;
+  }
 }
