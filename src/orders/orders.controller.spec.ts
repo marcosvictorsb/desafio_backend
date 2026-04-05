@@ -53,7 +53,7 @@ describe('OrdersController', () => {
 
   it('should delegate create', async () => {
     const dto: CreateOrderDto = {
-      products: [{ id_product: '1', amount: 1 }],
+      products: [{ id_product: 1, amount: 1 }],
     };
 
     const order = { id: 3 };
