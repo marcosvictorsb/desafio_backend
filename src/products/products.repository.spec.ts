@@ -27,12 +27,28 @@ describe('ProductsRepository', () => {
     expect(ormRepo.find).toHaveBeenCalledTimes(1);
   });
 
+  it('should find only active products', async () => {
+    const list = [{ id: 1, is_active: true } as Product];
+    ormRepo.find.mockResolvedValue(list);
+
+    await expect(repository.findAllActive()).resolves.toEqual(list);
+    expect(ormRepo.find).toHaveBeenCalledWith({ where: { is_active: true } });
+  });
+
   it('should find one product by id', async () => {
     const product = { id: 11 } as Product;
     ormRepo.findOneBy.mockResolvedValue(product);
 
     await expect(repository.findById(11)).resolves.toEqual(product);
     expect(ormRepo.findOneBy).toHaveBeenCalledWith({ id: 11 });
+  });
+
+  it('should find one active product by id', async () => {
+    const product = { id: 11, is_active: true } as Product;
+    ormRepo.findOneBy.mockResolvedValue(product);
+
+    await expect(repository.findActiveById(11)).resolves.toEqual(product);
+    expect(ormRepo.findOneBy).toHaveBeenCalledWith({ id: 11, is_active: true });
   });
 
   it('should create and save product', async () => {
@@ -67,11 +83,11 @@ describe('ProductsRepository', () => {
     expect(ormRepo.findOneBy).toHaveBeenCalledWith({ id: 2 });
   });
 
-  it('should delete product', async () => {
-    ormRepo.delete.mockResolvedValue(undefined);
+  it('should deactivate product', async () => {
+    ormRepo.update.mockResolvedValue(undefined);
 
     await expect(repository.delete(5)).resolves.toBeUndefined();
-    expect(ormRepo.delete).toHaveBeenCalledWith(5);
+    expect(ormRepo.update).toHaveBeenCalledWith(5, { is_active: false });
   });
 
   it('should save product entity directly', async () => {

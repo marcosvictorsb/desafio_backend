@@ -44,10 +44,10 @@ export class OrdersService {
     const itens: Partial<OrderItem>[] = [];
 
     for (const item of dto.products) {
-      const product = await this.productsRepository.findById(Number(item.id_product));
+      const product = await this.productsRepository.findActiveById(Number(item.id_product));
       if (!product) {
-        this.logger.log(`Product ${item.id_product} not found`, OrdersService.name);
-        throw new NotFoundException(`Produto ${item.id_product} não encontrado.`);
+        this.logger.log(`Product ${item.id_product} not found or inactive`, OrdersService.name);
+        throw new NotFoundException(`Produto ${item.id_product} não encontrado ou inativo.`);
       }
 
       this.ensureSufficientStock(product, item.amount);

@@ -19,4 +19,7 @@ export class Product {
 
   @Column()
   stock: number;
+
+  @Column({ default: true })
+  is_active?: boolean;
 }

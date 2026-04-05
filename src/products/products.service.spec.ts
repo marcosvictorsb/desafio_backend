@@ -11,16 +11,18 @@ describe('ProductsService', () => {
   let service: ProductsService;
 
   type RepositoryMock = {
-    findAll: jest.Mock<Promise<Product[]>, []>;
+    findAllActive: jest.Mock<Promise<Product[]>, []>;
     findById: jest.Mock<Promise<Product | null>, [number]>;
+    findActiveById: jest.Mock<Promise<Product | null>, [number]>;
     create: jest.Mock<Promise<Product>, [CreateProductDto]>;
     update: jest.Mock<Promise<Product | null>, [number, UpdateProductDto]>;
     delete: jest.Mock<Promise<void>, [number]>;
   };
 
   const mockProductsRepository: RepositoryMock = {
-    findAll: jest.fn<Promise<Product[]>, []>(),
+    findAllActive: jest.fn<Promise<Product[]>, []>(),
     findById: jest.fn<Promise<Product | null>, [number]>(),
+    findActiveById: jest.fn<Promise<Product | null>, [number]>(),
     create: jest.fn<Promise<Product>, [CreateProductDto]>(),
     update: jest.fn<Promise<Product | null>, [number, UpdateProductDto]>(),
     delete: jest.fn<Promise<void>, [number]>(),
@@ -76,10 +78,10 @@ describe('ProductsService', () => {
       },
     ];
 
-    mockProductsRepository.findAll.mockResolvedValue(products);
+    mockProductsRepository.findAllActive.mockResolvedValue(products);
 
     await expect(service.findAll()).resolves.toEqual(products);
-    expect(mockProductsRepository.findAll).toHaveBeenCalledTimes(1);
+    expect(mockProductsRepository.findAllActive).toHaveBeenCalledTimes(1);
     expect(mockLogger.log).toHaveBeenCalledWith('Listing products', ProductsService.name);
   });
 
@@ -93,17 +95,17 @@ describe('ProductsService', () => {
       stock: 5,
     };
 
-    mockProductsRepository.findById.mockResolvedValue(product);
+    mockProductsRepository.findActiveById.mockResolvedValue(product);
 
     await expect(service.findOne(1)).resolves.toEqual(product);
-    expect(mockProductsRepository.findById).toHaveBeenCalledWith(1);
+    expect(mockProductsRepository.findActiveById).toHaveBeenCalledWith(1);
   });
 
   it('should throw NotFoundException when product does not exist', async () => {
-    mockProductsRepository.findById.mockResolvedValue(null);
+    mockProductsRepository.findActiveById.mockResolvedValue(null);
 
     await expect(service.findOne(999)).rejects.toThrow(NotFoundException);
-    expect(mockProductsRepository.findById).toHaveBeenCalledWith(999);
+    expect(mockProductsRepository.findActiveById).toHaveBeenCalledWith(999);
   });
 
   it('should create a product', async () => {
@@ -137,11 +139,11 @@ describe('ProductsService', () => {
     const dto: UpdateProductDto = { stock: 4 };
     const updated: Product = { ...existing, stock: 4 };
 
-    mockProductsRepository.findById.mockResolvedValue(existing);
+    mockProductsRepository.findActiveById.mockResolvedValue(existing);
     mockProductsRepository.update.mockResolvedValue(updated);
 
     await expect(service.update(2, dto)).resolves.toEqual(updated);
-    expect(mockProductsRepository.findById).toHaveBeenCalledWith(2);
+    expect(mockProductsRepository.findActiveById).toHaveBeenCalledWith(2);
     expect(mockProductsRepository.update).toHaveBeenCalledWith(2, dto);
   });
 
@@ -155,11 +157,11 @@ describe('ProductsService', () => {
       stock: 12,
     };
 
-    mockProductsRepository.findById.mockResolvedValue(existing);
+    mockProductsRepository.findActiveById.mockResolvedValue(existing);
     mockProductsRepository.delete.mockResolvedValue(undefined);
 
     await expect(service.remove(4)).resolves.toBeUndefined();
-    expect(mockProductsRepository.findById).toHaveBeenCalledWith(4);
+    expect(mockProductsRepository.findActiveById).toHaveBeenCalledWith(4);
     expect(mockProductsRepository.delete).toHaveBeenCalledWith(4);
   });
 });

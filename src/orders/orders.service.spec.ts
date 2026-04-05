@@ -19,6 +19,7 @@ describe('OrdersService', () => {
   };
 
   const mockProductsRepository = {
+    findActiveById: jest.fn(),
     findById: jest.fn(),
     save: jest.fn(),
   };
@@ -92,7 +93,7 @@ describe('OrdersService', () => {
       products: [{ id_product: 10, amount: 1 }],
     };
 
-    mockProductsRepository.findById.mockResolvedValue(null);
+    mockProductsRepository.findActiveById.mockResolvedValue(null);
 
     await expect(service.create(dto)).rejects.toThrow(NotFoundException);
     expect(mockOrdersRepository.save).not.toHaveBeenCalled();
@@ -124,7 +125,7 @@ describe('OrdersService', () => {
       stock: 5,
     };
 
-    mockProductsRepository.findById
+    mockProductsRepository.findActiveById
       .mockResolvedValueOnce({ ...p1 })
       .mockResolvedValueOnce({ ...p2 });
 
@@ -167,11 +168,22 @@ describe('OrdersService', () => {
       stock: 2,
     };
 
-    mockProductsRepository.findById.mockResolvedValue(product);
+    mockProductsRepository.findActiveById.mockResolvedValue(product);
 
     await expect(service.create(dto)).rejects.toThrow(BadRequestException);
     expect(mockOrdersRepository.save).not.toHaveBeenCalled();
     expect(mockProductsRepository.save).not.toHaveBeenCalled();
+  });
+
+  it('should throw NotFoundException when creating order with inactive product', async () => {
+    const dto: CreateOrderDto = {
+      products: [{ id_product: 10, amount: 1 }],
+    };
+
+    mockProductsRepository.findActiveById.mockResolvedValue(null);
+
+    await expect(service.create(dto)).rejects.toThrow(NotFoundException);
+    expect(mockOrdersRepository.save).not.toHaveBeenCalled();
   });
 
   it('should complete a pending order', async () => {

@@ -14,12 +14,12 @@ export class ProductsService {
 
   findAll(): Promise<Product[]> {
     this.logger.log('Listing products', ProductsService.name);
-    return this.productsRepository.findAll();
+    return this.productsRepository.findAllActive();
   }
 
   async findOne(id: number): Promise<Product> {
     this.logger.log(`Fetching product ${id}`, ProductsService.name);
-    const product = await this.productsRepository.findById(id);
+    const product = await this.productsRepository.findActiveById(id);
     if (!product) {
       throw new NotFoundException(`Produto com id ${id} não encontrado.`);
     }
@@ -39,7 +39,7 @@ export class ProductsService {
   }
 
   async remove(id: number): Promise<void> {
-    this.logger.log(`Removing product ${id}`, ProductsService.name);
+    this.logger.log(`Deactivating product ${id}`, ProductsService.name);
     await this.findOne(id); // garante que existe
     await this.productsRepository.delete(id);
   }

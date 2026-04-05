@@ -16,8 +16,16 @@ export class ProductsRepository {
     return this.repo.find();
   }
 
+  findAllActive(): Promise<Product[]> {
+    return this.repo.find({ where: { is_active: true } });
+  }
+
   findById(id: number): Promise<Product | null> {
     return this.repo.findOneBy({ id });
+  }
+
+  findActiveById(id: number): Promise<Product | null> {
+    return this.repo.findOneBy({ id, is_active: true });
   }
 
   create(dto: CreateProductDto): Promise<Product> {
@@ -31,7 +39,7 @@ export class ProductsRepository {
   }
 
   async delete(id: number): Promise<void> {
-    await this.repo.delete(id);
+    await this.repo.update(id, { is_active: false });
   }
 
   save(product: Product): Promise<Product> {
