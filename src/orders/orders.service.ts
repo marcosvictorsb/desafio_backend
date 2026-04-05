@@ -80,11 +80,11 @@ export class OrdersService {
     const order = await this.getPendingOrderOrFail(id, OrderStatus.COMPLETED);
 
     for (const item of order.items) {
-      const product = await this.productsRepository.findById(item.product.id);
+      const product = await this.productsRepository.findActiveById(item.product.id);
 
       if (!product) {
-        this.logger.log(`Product ${item.product.id} not found during order completion`, OrdersService.name);
-        throw new NotFoundException(`Produto ${item.product.id} não encontrado.`);
+        this.logger.log(`Product ${item.product.id} not found or inactive during order completion`, OrdersService.name);
+        throw new NotFoundException(`Produto ${item.product.id} não encontrado ou inativo.`);
       }
 
       this.ensureSufficientStock(product, item.amount);

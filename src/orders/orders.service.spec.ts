@@ -213,7 +213,7 @@ describe('OrdersService', () => {
     } as Order;
 
     mockOrdersRepository.findById.mockResolvedValue(order);
-    mockProductsRepository.findById.mockResolvedValue(product);
+    mockProductsRepository.findActiveById.mockResolvedValue(product);
     mockProductsRepository.save.mockResolvedValue({
       ...product,
       stock: 3,
@@ -222,7 +222,7 @@ describe('OrdersService', () => {
 
     await expect(service.complete(1)).resolves.toEqual(completedOrder);
     expect(mockOrdersRepository.findById).toHaveBeenCalledWith(1);
-    expect(mockProductsRepository.findById).toHaveBeenCalledWith(10);
+    expect(mockProductsRepository.findActiveById).toHaveBeenCalledWith(10);
     expect(mockProductsRepository.save).toHaveBeenCalledWith(
       expect.objectContaining({ id: 10, stock: 3 }),
     );
@@ -259,7 +259,25 @@ describe('OrdersService', () => {
       ],
       status: OrderStatus.PENDING,
     } as Order);
-    mockProductsRepository.findById.mockResolvedValue(null);
+    mockProductsRepository.findActiveById.mockResolvedValue(null);
+
+    await expect(service.complete(1)).rejects.toThrow(NotFoundException);
+    expect(mockProductsRepository.save).not.toHaveBeenCalled();
+    expect(mockOrdersRepository.save).not.toHaveBeenCalled();
+  });
+
+  it('should throw NotFoundException when completing order with inactive product', async () => {
+    mockOrdersRepository.findById.mockResolvedValue({
+      id: 1,
+      items: [
+        {
+          amount: 1,
+          product: { id: 10 },
+        },
+      ],
+      status: OrderStatus.PENDING,
+    } as Order);
+    mockProductsRepository.findActiveById.mockResolvedValue(null);
 
     await expect(service.complete(1)).rejects.toThrow(NotFoundException);
     expect(mockProductsRepository.save).not.toHaveBeenCalled();
@@ -277,7 +295,7 @@ describe('OrdersService', () => {
       ],
       status: OrderStatus.PENDING,
     } as Order);
-    mockProductsRepository.findById.mockResolvedValue({
+    mockProductsRepository.findActiveById.mockResolvedValue({
       id: 10,
       name: 'Mouse',
       category: 'Perifericos',

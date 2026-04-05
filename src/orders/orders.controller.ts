@@ -68,8 +68,11 @@ export class OrdersController {
       'Altera o status do pedido de **pending** para **completed** e debita o estoque de cada produto.\n\n' +
       '**Transições permitidas:** `pending → completed`\n\n' +
       '**Regras de estoque:**\n' +
-      '- O estoque é verificado novamente no momento da conclusão com lock pessimista para evitar concorrência.\n' +
-      '- Se o estoque de qualquer produto for insuficiente, o pedido não é concluído e nenhum débito é realizado (transação atômica).\n\n' +
+      '- O estoque é verificado novamente no momento da conclusão.\n' +
+      '- Se o estoque de qualquer produto for insuficiente, o pedido não é concluído.\n\n' +
+      '**Regras de produto ativo:**\n' +
+      '- Todos os produtos do pedido precisam estar ativos no momento da conclusão.\n' +
+      '- Se algum produto estiver inativo, a conclusão é bloqueada.\n\n' +
       'Pedidos com status `completed` ou `cancelled` não podem ser concluídos.',
   })
   @ApiParam({ name: 'id', type: Number, description: 'ID do pedido' })
