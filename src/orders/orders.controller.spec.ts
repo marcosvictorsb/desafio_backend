@@ -11,6 +11,8 @@ describe('OrdersController', () => {
     findAll: jest.fn(),
     findOne: jest.fn(),
     create: jest.fn(),
+    complete: jest.fn(),
+    cancel: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -59,6 +61,22 @@ describe('OrdersController', () => {
 
     await expect(controller.create(dto)).resolves.toEqual(order);
     expect(mockOrdersService.create).toHaveBeenCalledWith(dto);
+  });
+
+  it('should delegate complete', async () => {
+    const order = { id: 4, status: 'completed' };
+    mockOrdersService.complete.mockResolvedValue(order);
+
+    await expect(controller.complete(4)).resolves.toEqual(order);
+    expect(mockOrdersService.complete).toHaveBeenCalledWith(4);
+  });
+
+  it('should delegate cancel', async () => {
+    const order = { id: 5, status: 'cancelled' };
+    mockOrdersService.cancel.mockResolvedValue(order);
+
+    await expect(controller.cancel(5)).resolves.toEqual(order);
+    expect(mockOrdersService.cancel).toHaveBeenCalledWith(5);
   });
 
   it('should reject non-numeric id in ParseIntPipe', async () => {

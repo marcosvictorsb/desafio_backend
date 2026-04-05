@@ -9,9 +9,9 @@ import { ApiProperty } from '@nestjs/swagger';
 export class OrderItemDto {
   @ApiProperty({ description: 'ID do produto' })
   @IsDefined({ message: 'id_product is required' })
-  @IsString({ message: 'id_product must be a string' })
-  @IsNotEmpty({ message: 'id_product should not be empty' })
-  id_product: string;
+  @IsInt({ message: 'id_product must be an integer number' })
+  @IsPositive({ message: 'id_product must be greater than 0' })
+  id_product: number;
 
   @ApiProperty()
   @IsDefined({ message: 'amount is required' })

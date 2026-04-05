@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   Post,
+  Patch,
   Param,
   Body,
   UseGuards,
@@ -47,9 +48,29 @@ export class OrdersController {
   @ApiOperation({ summary: 'Cria um novo pedido' })
   @ApiBody({ type: CreateOrderDto })
   @ApiResponse({ status: 201, description: 'Pedido criado com sucesso.' })
-  @ApiResponse({ status: 400, description: 'Dados invalidos ou estoque insuficiente.' })
+  @ApiResponse({ status: 400, description: 'Dados invalidos.' })
   @ApiResponse({ status: 404, description: 'Produto do pedido nao encontrado.' })
   create(@Body() dto: CreateOrderDto) {
     return this.ordersService.create(dto);
+  }
+
+  @Patch(':id/complete')
+  @ApiOperation({ summary: 'Conclui um pedido pendente' })
+  @ApiParam({ name: 'id', type: Number, description: 'ID do pedido' })
+  @ApiResponse({ status: 200, description: 'Pedido concluido com sucesso.' })
+  @ApiResponse({ status: 400, description: 'Transicao de status invalida, estoque insuficiente ou ID invalido.' })
+  @ApiResponse({ status: 404, description: 'Pedido nao encontrado.' })
+  complete(@Param('id', ParseIntPipe) id: number) {
+    return this.ordersService.complete(id);
+  }
+
+  @Patch(':id/cancel')
+  @ApiOperation({ summary: 'Cancela um pedido pendente' })
+  @ApiParam({ name: 'id', type: Number, description: 'ID do pedido' })
+  @ApiResponse({ status: 200, description: 'Pedido cancelado com sucesso.' })
+  @ApiResponse({ status: 400, description: 'Transicao de status invalida ou ID invalido.' })
+  @ApiResponse({ status: 404, description: 'Pedido nao encontrado.' })
+  cancel(@Param('id', ParseIntPipe) id: number) {
+    return this.ordersService.cancel(id);
   }
 }
