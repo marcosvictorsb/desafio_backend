@@ -1,98 +1,119 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Desafio Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API REST desenvolvida com **NestJS**, **TypeORM** e **PostgreSQL** para gerenciamento de produtos e pedidos, com autenticação JWT.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+---
 
-## Description
+## Tecnologias
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- Node.js 20 / NestJS 11
+- TypeORM 0.3 + PostgreSQL 15
+- Swagger (`/docs`)
+- JWT via `@nestjs/jwt` + `passport-jwt`
+- Docker + Docker Compose
 
-## Project setup
+---
+
+## Setup local
+
+### Pré-requisitos
+
+- Node.js 20+
+- PostgreSQL rodando localmente (ou usar Docker — veja abaixo)
+
+### Passos
 
 ```bash
-$ npm install
+# 1. Instalar dependências
+npm install
+
+# 2. Copiar e preencher variáveis de ambiente
+cp .env.example .env
+
+# 3. Subir a API em modo watch
+npm run start:dev
 ```
 
-## Compile and run the project
+A API ficará disponível em `http://localhost:3000`.  
+A documentação Swagger estará em `http://localhost:3000/docs`.
+
+---
+
+## Setup com Docker
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+# Sobe o banco PostgreSQL e a API juntos
+docker compose up
 ```
 
-## Run tests
+O `docker-compose.yml` já configura o banco com as credenciais padrão do `.env.example`.  
+A API é exposta na porta `3000` e o banco na porta `5433` (para não conflitar com instâncias locais).
+
+---
+
+## Variáveis de ambiente
+
+Copie `.env.example` para `.env` e ajuste conforme necessário:
+
+| Variável        | Descrição                              | Padrão                    |
+|-----------------|----------------------------------------|---------------------------|
+| `PORT`          | Porta em que a API sobe                | `3000`                    |
+| `DB_HOST`       | Host do PostgreSQL                     | `localhost`               |
+| `DB_PORT`       | Porta do PostgreSQL                    | `5432`                    |
+| `DB_USERNAME`   | Usuário do banco                       | `postgres`                |
+| `DB_PASSWORD`   | Senha do banco                         | `postgres`                |
+| `DB_DATABASE`   | Nome do banco                          | `orders_db`               |
+| `JWT_SECRET`    | Chave secreta para assinar tokens JWT  | `chave_secreta_para_jwt`  |
+| `JWT_EXPIRES_IN`| Tempo de expiração do token            | `1d`                      |
+| `NODE_ENV`      | Ambiente (`development` habilita sync) | `development`             |
+
+> **Atenção:** em `NODE_ENV=development` o TypeORM usa `synchronize: true`, criando as tabelas automaticamente. Não use isso em produção.
+
+---
+
+## Autenticação no Swagger
+
+Todos os endpoints (exceto `POST /auth/login`) exigem token JWT.
+
+1. Acesse `http://localhost:3000/docs`
+2. Faça `POST /auth/login` com as credenciais:
+   ```json
+   { "username": "admin", "password": "admin123" }
+   ```
+3. Copie o valor de `access_token` da resposta
+4. Clique no botão **Authorize** (canto superior direito do Swagger)
+5. Cole o token no campo `bearerAuth` e confirme
+
+---
+
+## Fluxo de pedidos
+
+Um pedido percorre os seguintes estados:
+
+```
+pending → completed
+pending → cancelled
+```
+
+| Transição                        | Regra                                                                 |
+|----------------------------------|-----------------------------------------------------------------------|
+| `POST /orders`                   | Cria o pedido com status `pending`; valida estoque mas não debita     |
+| `PATCH /orders/:id/complete`     | Debita o estoque de cada produto; só funciona se o pedido for `pending` |
+| `PATCH /orders/:id/cancel`       | Cancela o pedido; só funciona se o pedido for `pending`               |
+
+> Pedidos `completed` ou `cancelled` não podem mudar de status.
+
+---
+
+## Testes
 
 ```bash
-# unit tests
-$ npm run test
+# Testes unitários
+npm run test
 
-# e2e tests
-$ npm run test:e2e
+# Testes unitários com cobertura
+npm run test:cov
 
-# test coverage
-$ npm run test:cov
+# Testes e2e
+npm run test:e2e
 ```
-
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
