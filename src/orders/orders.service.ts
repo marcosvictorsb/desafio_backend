@@ -50,6 +50,8 @@ export class OrdersService {
         throw new NotFoundException(`Produto ${item.id_product} não encontrado.`);
       }
 
+      this.ensureSufficientStock(product, item.amount);
+
       const subtotal = Number(product.price) * Number(item.amount);
       total += subtotal;
 

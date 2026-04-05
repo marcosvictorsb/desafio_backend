@@ -89,7 +89,7 @@ describe('OrdersService', () => {
 
   it('should throw NotFoundException when any product does not exist', async () => {
     const dto: CreateOrderDto = {
-      products: [{ id_product: '10', amount: 1 }],
+      products: [{ id_product: 10, amount: 1 }],
     };
 
     mockProductsRepository.findById.mockResolvedValue(null);
@@ -101,8 +101,8 @@ describe('OrdersService', () => {
   it('should create order without updating stock', async () => {
     const dto: CreateOrderDto = {
       products: [
-        { id_product: '1', amount: 2 },
-        { id_product: '2', amount: 1 },
+        { id_product: 1, amount: 2 },
+        { id_product: 2, amount: 1 },
       ],
     };
 
@@ -153,9 +153,9 @@ describe('OrdersService', () => {
     expect(newOrder.total_order).toBe(400);
   });
 
-  it('should create pending order even when current stock is insufficient', async () => {
+  it('should throw BadRequestException when creating order with insufficient stock', async () => {
     const dto: CreateOrderDto = {
-      products: [{ id_product: '10', amount: 3 }],
+      products: [{ id_product: 10, amount: 3 }],
     };
 
     const product: Product = {
@@ -167,19 +167,10 @@ describe('OrdersService', () => {
       stock: 2,
     };
 
-    const order = {
-      id: 1,
-      items: [],
-      total_order: 300,
-      status: OrderStatus.PENDING,
-      created_at: new Date(),
-    } as Order;
-
     mockProductsRepository.findById.mockResolvedValue(product);
-    mockOrdersRepository.create.mockReturnValue(order);
-    mockOrdersRepository.save.mockResolvedValue(order);
 
-    await expect(service.create(dto)).resolves.toEqual(order);
+    await expect(service.create(dto)).rejects.toThrow(BadRequestException);
+    expect(mockOrdersRepository.save).not.toHaveBeenCalled();
     expect(mockProductsRepository.save).not.toHaveBeenCalled();
   });
 
